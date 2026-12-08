@@ -56,7 +56,11 @@ def main():
     p.add_argument('--threshold', type=float, default=.5)
     p.add_argument('--tile-size', type=int, default=0, help='0: full-image inference; e.g. 1024 for large images')
     p.add_argument('--overlap', type=int, default=64)
+    p.add_argument('--paper', action='store_true', help='Draw red points with white outlines, without a count label')
+    p.add_argument('--radius', type=int, default=3, help='Point radius in pixels')
     args = p.parse_args()
+    if args.radius < 1:
+        p.error('Radius must be positive')
     if not 0 < args.threshold < 1 or args.tile_size < 0 or not 0 <= args.overlap < (args.tile_size or 10**9):
         p.error('Invalid threshold, tile size or overlap')
     device = resolve_device(args.device)
@@ -79,8 +83,11 @@ def main():
                 coordinate_order='xy', points=[dict(x=x,y=y,score=s) for x,y,s in points]),indent=2))
             draw = ImageDraw.Draw(image)
             for x,y,score in points:
-                draw.ellipse((x-3,y-3,x+3,y+3),fill='red')
-            draw.text((8,8),f'Count: {len(points)}',fill='red',stroke_width=1)
+                r = args.radius
+                style = dict(outline='white', width=max(1, round(r/5))) if args.paper else {}
+                draw.ellipse((x-r,y-r,x+r,y+r),fill='red', **style)
+            if not args.paper:
+                draw.text((8,8),f'Count: {len(points)}',fill='red',stroke_width=1)
             image.save(args.output/f'{path.stem}_pred.jpg',quality=95)
             rows.append(dict(image_id=path.stem,pred_count=len(points)))
     with (args.output/'counts.csv').open('w',newline='') as stream:

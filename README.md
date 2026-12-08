@@ -199,3 +199,13 @@ BATCH_SIZE=40 EPOCHS=50 bash train_ricew3999.sh tipnova_ep50_bs40 --variant ddg
 ```
 
 比较同一数据划分、训练配置和验证协议下的 MAE、RMSE、F1@4/8/16px 及推理耗时。指定 `--variant ddg` 开启 DDG；旧基线检查点仍可加载评估，续训需显式传入 `--no-directional-detail`。新变体从相同 ImageNet 初始化独立训练，续训须保留开关。仓库内 evaluate.py / infer.py 从检查点自动恢复结构。独立 leaf-tip-inference 仓库需单独同步结构后才能加载变体权重。
+
+## CGTipNet 论文子图
+
+用独立目录保存每张原尺寸预测叠加图，不拼图。论文模式去掉图上的计数文字，计数仍见 counts.csv。示例：
+
+```bash
+python infer.py --checkpoint /path/to/best_checkpoint.pth --input /path/to/selected_images --output predictions/paper_cgtipnet --paper --radius 6
+```
+
+其他模型用 [leaf-tip-inference](https://github.com/xuanpluspro/leaf-tip-inference) 单独导出。两边使用同一批图、整图推理与相同点半径。

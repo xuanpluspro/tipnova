@@ -59,6 +59,13 @@ def save(path, model, optimizer, scheduler, scaler, epoch, args, best_mae, best_
                      best_epoch=best_epoch, rng_state=rng_state(), data_fingerprint=fingerprint), path)
 
 
+def save_best(path, model, epoch, args, best_mae, best_epoch, fingerprint):
+    """Save inference weights at their original dtype, without resume state."""
+    atomic_save(dict(format_version=1, model=model.state_dict(), model_config=model.config.to_dict(),
+                     epoch=epoch, args=vars(args), best_mae=best_mae, best_epoch=best_epoch,
+                     data_fingerprint=fingerprint), path)
+
+
 def restore(state, model, optimizer, scheduler, scaler, args, fingerprint, logger):
     for key in ('model', 'optimizer', 'lr_scheduler', 'scaler', 'epoch', 'rng_state'):
         if key not in state:

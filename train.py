@@ -187,8 +187,8 @@ def main(args):
                         f'F1@8px={report.get("f1_8px",float("nan")):.4f} | '
                         f'best MAE={best_mae:.3f} at epoch {best_epoch+1}')
         if is_best:
-            checkpointing.save(output/'best_checkpoint.pth', model, optimizer, scheduler,
-                               scaler, epoch, args, best_mae, best_epoch, fingerprint)
+            checkpointing.save_best(output/'best_checkpoint.pth', model, epoch, args,
+                                    best_mae, best_epoch, fingerprint)
             shutil.copyfile(evaluation_dir/'metrics.json', output/'best_metrics.json')
         checkpointing.save(latest, model, optimizer, scheduler, scaler, epoch,
                            args, best_mae, best_epoch, fingerprint)

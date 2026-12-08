@@ -209,3 +209,8 @@ python infer.py --checkpoint /path/to/best_checkpoint.pth --input /path/to/selec
 ```
 
 其他模型用 [leaf-tip-inference](https://github.com/xuanpluspro/leaf-tip-inference) 单独导出。两边使用同一批图、整图推理与相同点半径。
+
+## 论文对比：先计数，再出图
+
+第一轮，两边推理用同一批图、同一划分（`--split /path/to/ImageSets/val.txt`），追加 `--counts-only`，只保存计数及必要日志。筛图后换新输出目录，移除 `--counts-only`，让 `--split` 指向入选清单。已有完整 counts.csv 可以直接复用。
+用 leaf-tip-inference 的 rank_count_samples.py 排名，CGTipNet 使用 selected.txt 和 --paper 出图。

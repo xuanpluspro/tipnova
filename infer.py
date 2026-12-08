@@ -58,6 +58,8 @@ def main():
     p.add_argument('--overlap', type=int, default=64)
     p.add_argument('--paper', action='store_true', help='Draw red points with white outlines, without a count label')
     p.add_argument('--radius', type=int, default=3, help='Point radius in pixels')
+    p.add_argument('--counts-only', action='store_true')
+    p.add_argument('--split', type=Path, help='Extension-free image stems')
     args = p.parse_args()
     if args.radius < 1:
         p.error('Radius must be positive')
@@ -70,6 +72,12 @@ def main():
         raise ValueError('No input images found')
     if len({path.stem for path in paths}) != len(paths):
         raise ValueError('Duplicate image stems would overwrite predictions')
+    if args.split:
+        ids = list(dict.fromkeys(line.strip() for line in args.split.read_text(encoding='utf-8-sig').splitlines() if line.strip()))
+        if not ids:
+            raise ValueError('Empty split')
+        lookup = {path.stem: path for path in paths}
+        paths = [lookup[key] for key in ids]
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     with progress_bar(paths, desc='Inference', unit='image') as bar:
@@ -77,6 +85,9 @@ def main():
             with Image.open(path) as source:
                 image = source.convert('RGB')
             points = predict(model,image,device,args.threshold,args.tile_size,args.overlap)
+            if args.counts_only:
+                rows.append(dict(image_id=path.stem,pred_count=len(points)))
+                continue
             (args.output/f'{path.stem}.txt').write_text(''.join(f'{x:.3f} {y:.3f}\n' for x,y,_ in points))
             (args.output/f'{path.stem}.json').write_text(json.dumps(dict(
                 image=str(path), count=len(points), width=image.width,height=image.height,
